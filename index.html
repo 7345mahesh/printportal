@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#020617">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>PrintDesk Pro — Cyber Cafe Studio</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" href="./shared/core.css?v=19">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-tag">PRINTDESK PRO</span>
+            <h1>Cyber Cafe Print Studio</h1>
+        </div>
+        <nav class="tab-strip" id="tabNavStrip"></nav>
+    </header>
+
+    <div id="tab-viewport"></div>
+
+    <div class="fullscreen-modal" id="globalCropModal">
+        <div class="fs-header">
+            <h2 id="globalCropTitle">Crop Document</h2>
+            <button class="btn btn-danger" style="width:auto; padding:6px 14px;" onclick="PrintUtils.closeCropper()">✕ Close</button>
+        </div>
+        <div class="fs-body">
+            <img id="globalCropImg" src="" alt="Crop Preview">
+        </div>
+        <div class="fs-footer" id="globalCropFooter"></div>
+    </div>
+
+    <div class="pwd-backdrop" id="globalPwdModal">
+        <div class="pwd-card">
+            <h3 style="margin-bottom:6px;">🔒 Password Protected PDF</h3>
+            <p style="font-size:0.84rem; color:#cbd5e1;">Default filename password match nahi hua. Password enter karein:</p>
+            <input type="password" id="globalPwdInput" placeholder="Enter PDF Password" onkeypress="if(event.key==='Enter') PrintUtils.submitPassword()">
+            <p id="globalPwdErr" style="color:#f87171; font-size:0.82rem; margin-bottom:10px; display:none;">Galat password! Phir se try karein.</p>
+            <div class="btn-row">
+                <button class="btn btn-dark" onclick="document.getElementById('globalPwdModal').classList.remove('open')">Cancel</button>
+                <button class="btn btn-primary" onclick="PrintUtils.submitPassword()">Unlock PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <script type="module">
+        import { PassportTab } from './tabs/passport-photo.js?v=19';
+        import { IdCardTab } from './tabs/id-card.js?v=19';
+        import { SchoolIdTab } from './tabs/school-id-card.js?v=19';
+
+        const REGISTERED_TABS = [
+            PassportTab,
+            IdCardTab,
+            SchoolIdTab
+        ];
+
+        const navStrip = document.getElementById('tabNavStrip');
+        const viewport = document.getElementById('tab-viewport');
+
+        function switchTab(tabModule) {
+            document.querySelectorAll('.tab-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tabId === tabModule.id);
+            });
+            tabModule.mount(viewport);
+        }
+
+        REGISTERED_TABS.forEach((tab, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'tab-item' + (index === 0 ? ' active' : '');
+            btn.textContent = tab.label;
+            btn.dataset.tabId = tab.id;
+            btn.onclick = () => switchTab(tab);
+            navStrip.appendChild(btn);
+        });
+
+        if (REGISTERED_TABS.length > 0) switchTab(REGISTERED_TABS[0]);
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
